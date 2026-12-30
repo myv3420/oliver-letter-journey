@@ -7142,7 +7142,11 @@ var MAP_POINTS={
   academyTown:{x:48,y:124,img:"assets/map-icon-academyTown.webp"},
   alchemyTown:{x:80,y:126,img:"assets/map-icon-alchemyTown.webp"},
   rainMusicTown:{x:20,y:156,img:"assets/map-icon-rainMusicTown.webp"},
-  lakeTown:{x:79,y:152,s:1.15,img:"assets/map-icon-lakeTown.webp"},
+  /* 位置チェンジ（2026/12/31、本人の指示）：湖畔の町⇔真鍮と封蝋の
+     アトリエ街。アトリエ街は地名札が長い（11文字）ため、湖畔の町の
+     位置のままだと札が港町の札に被るので、少し下へ寄せた
+     （札の下端は霧の灯台・星降る街のアイコンに触れる程度） */
+  atelierTown:{x:80,y:157.5,s:.95,img:"assets/map-icon-atelierTown.webp"},
   autumnGorge:{x:22,y:180,img:"assets/map-icon-autumnGorge.webp"},
   jewelTown:{x:68,y:24,img:"assets/map-icon-jewelTown.webp"},
   starfallTown:{x:49,y:180,img:"assets/map-icon-starfallTown.webp"},
@@ -7151,9 +7155,9 @@ var MAP_POINTS={
      札同士が重ならないよう少し右へ寄せた */
   sweetsTown:{x:20,y:207,s:.95,img:"assets/map-icon-sweetsTown.webp"},
   capePort:{x:57,y:207,img:"assets/map-icon-capePort.webp"},
-  /* 真鍮と封蝋のアトリエ街は地名札が長い（11文字）ため、
-     既存の札と被らないよう地図を下へ1段伸ばして右下に置く */
-  atelierTown:{x:84,y:222,s:.95,img:"assets/map-icon-atelierTown.webp"}
+  /* 湖畔の町はアトリエ街のあった右下（海の上）へ。地名札は
+     地図の下端からはみ出さない位置に収まる */
+  lakeTown:{x:84,y:222,s:1.15,img:"assets/map-icon-lakeTown.webp"}
 };
 Object.keys(MAP_POINTS).forEach(function(id){var i=new Image();i.src=MAP_POINTS[id].img;});
 function renderMapSheet(){
