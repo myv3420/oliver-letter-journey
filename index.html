@@ -280,10 +280,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
    手紙を渡す時だけ left:0 に戻り、相手へ一歩寄るように見える */
 .oliver.arrival-pose{left:-2%;height:min(92%,430px)}
 .oliver.arrival-pose img{max-width:56vw}
-/* 片手を上げる絵だけ素材いっぱいに大きく描かれていて（見える高さ
-   567/584）、立ち絵（515/584）・お辞儀（522/584）より約1割大きく
-   見えたので、足元を軸に0.91倍して見える高さを立ち絵にそろえる */
-.oliver.arrival-wave>#oliverImg{transform:scale(.91);transform-origin:50% 100%}
+/* 片手・お辞儀の絵は立ち絵（見える高さ513/584）より大きく描かれ、
+   体の中心も右へ寄っている（片手565/584・中心+18px、お辞儀520/584・
+   中心+41px。素材420x584内での実測）。足元（下端中央）を軸に縮小し、
+   横へ寄せて、頭の大きさ・足元・体の中心を立ち絵にそろえる。
+   お辞儀の横寄せは、しっぽの先が画面左端で切れない範囲に抑えた */
+.oliver.arrival-wave>#oliverImg{transform:translateX(-3.81%) scale(.908);transform-origin:50% 100%}
+.oliver.arrival-bow>#oliverImg{transform:translateX(-6.67%) scale(.984);transform-origin:50% 100%}
 /* 道中の仕草: 横に広い姿（伸び・蝶を追う／顔を洗う）は、
    歩く姿と頭の大きさがそろうよう横幅の上限を広げる。足元は下端でそろう */
 .oliver.gesture-wide img{max-width:78vw}
@@ -314,8 +317,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
    オリバーとの間を少し空ける（倍率は変えない。影も同じ分だけ右へ）。 */
 .partner{--partner-scale:1;position:absolute;z-index:1;right:calc(2% - var(--partner-shift,0%));bottom:1%;height:calc(min(94%,452px) * var(--partner-scale));display:flex;align-items:flex-end;opacity:0;transform:translateX(24px);transition:opacity .7s ease,transform .7s ease,visibility .35s;pointer-events:none}
 .partner.show{opacity:1;transform:none}
-.partner img{height:100%;width:auto;max-width:calc(58vw * var(--partner-scale));object-fit:contain;object-position:bottom;margin-bottom:calc(-6px * var(--partner-scale));filter:drop-shadow(0 6px 5px rgba(40,25,10,.35))}
-.partner.flip img{transform:scaleX(-1)}
+/* ポーズ差分（片手・お辞儀）は素材ごとに体の大きさと中心がずれて
+   描かれているため、立ち絵を基準にした補正（POSE_FIT）を
+   --pose-scale（足元を軸にした倍率）と --pose-x（横寄せ、画像幅比）
+   で掛ける。立ち絵ではどちらも等倍・寄せなしに戻る。
+   反転する子（カイの立ち絵・ウード全ポーズ）でも横寄せは画面上の
+   向きで効くよう、translateX を反転の外側に置く */
+.partner img{height:100%;width:auto;max-width:calc(58vw * var(--partner-scale));object-fit:contain;object-position:bottom;margin-bottom:calc(-6px * var(--partner-scale));filter:drop-shadow(0 6px 5px rgba(40,25,10,.35));transform:translateX(var(--pose-x,0%)) scale(var(--pose-scale,1));transform-origin:50% 100%}
+.partner.flip img{transform:translateX(var(--pose-x,0%)) scale(calc(var(--pose-scale,1) * -1),var(--pose-scale,1))}
 .shadow{position:absolute;bottom:1.2%;height:14px;border-radius:50%;background:rgba(45,30,15,.28);filter:blur(3px)}
 /* 影もオリバーの左寄せ（到着場面で約4%分）に追従する */
 .shadow.o{left:1%;width:30%;transition:left .6s ease,width .6s ease,transform .6s ease,opacity .35s ease,visibility .35s}.shadow.o.wide{left:16%;width:68%}
@@ -5093,8 +5102,10 @@ function setPose(name){
     name==="gesture-stretch"||name==="gesture-butterfly");
   oliverBox.classList.toggle("gesture-mid",name==="gesture-grooming");
   oliverBox.classList.toggle("arrival-pose",!!arrivalPose);
-  /* 片手の絵だけ少し大きく描かれているので、立ち絵と同じ大きさに縮める */
+  /* 片手・お辞儀の絵は立ち絵より大きく・右寄りに描かれているので、
+     立ち絵と同じ大きさ・中心に補正する（CSSの arrival-wave／bow） */
   oliverBox.classList.toggle("arrival-wave",name==="oliverWave");
+  oliverBox.classList.toggle("arrival-bow",name==="oliverBow");
   oliverShadow.classList.toggle("wide",name==="letterbox");
   oliverImg.alt=arrivalPose?arrivalPose.alt:
     name==="letterbox"?"旅の手紙箱をのぞくオリバー":
@@ -5254,6 +5265,50 @@ var POSE_CODE={kai:"main",bell:"sand",silva:"snow",gen:"manu",sora:"serv",
   mone:"sabi",laurel:"abys",luca:"russ",oud:"oud",berk:"toyg",
   claude:"pant",stella:"marg",sedef:"sede",nox:"ande",cecil:"pers",
   kyle:"cara",leo:"lion",zephyr:"lynx",mary:"bomb",mint:"sing",bitter:"hava",mille:"bali",rapid:"chee",oscar:"oscar",arke:"brit"};
+/* ポーズ差分の補正表。全素材とも420x584で足元の下余白はほぼ同じ
+   （8〜14px）だが、片手・お辞儀の絵は立ち絵より大きく描かれたり
+   体の中心が左右へ寄ったりしている子が多い（例：ルカの片手は
+   見える高さが立ち絵の約1.12倍、ゲン・シルバ・ローレルのお辞儀は
+   体の中心が立ち絵より約50px右）。切り替えで頭の大きさ・足元・
+   中心がガタつかないよう、立ち絵を基準に全住人・全差分を実測し
+   （不透明部分の範囲と、頭・体・足の中心の重ね合わせ）、
+   [足元を軸にした倍率, 横寄せ（画像幅に対する%）] を掛ける。
+   横寄せは画面上の向き（カイの立ち絵反転・ウードの全反転を
+   考慮済み）。しっぽの先が画面端で切れる子（カイ・ハク・
+   ベルクの片手）は横寄せを少し抑えてある。
+   キャラ同士の大きさの順（RESIDENTS の scale）は変えていない */
+var POSE_FIT={
+  kai:{wave:[0.923,2.38],bow:[1.000,-14.29]},
+  bell:{wave:[0.952,1.90],bow:[1.002,0.48]},
+  silva:{wave:[0.935,-9.05],bow:[0.999,-11.43]},
+  sora:{wave:[0.940,1.90],bow:[1.001,-0.95]},
+  haku:{wave:[1.030,0.95],bow:[1.003,-4.76]},
+  aurora:{wave:[0.961,3.81],bow:[0.992,0.95]},
+  vivi:{wave:[0.952,2.38],bow:[0.961,-1.90]},
+  cassia:{wave:[0.991,-1.90],bow:[0.994,-7.62]},
+  kotetsu:{wave:[0.948,1.90],bow:[0.999,-1.43]},
+  mone:{wave:[0.897,-3.81],bow:[0.981,-9.52]},
+  laurel:{wave:[0.925,-6.19],bow:[0.990,-12.86]},
+  gen:{wave:[0.933,-8.57],bow:[0.999,-11.43]},
+  luca:{wave:[0.897,-3.33],bow:[0.983,-3.33]},
+  oud:{wave:[0.962,-3.81],bow:[1.015,2.86]},
+  arke:{wave:[1.002,1.43],bow:[1.000,-5.24]},
+  berk:{wave:[1.009,2.86],bow:[0.995,0.48]},
+  claude:{wave:[0.970,1.90],bow:[1.011,-1.43]},
+  stella:{wave:[0.969,-0.48],bow:[1.011,-8.10]},
+  sedef:{wave:[0.976,1.43],bow:[0.994,-5.24]},
+  nox:{wave:[0.961,4.29],bow:[0.997,0.48]},
+  cecil:{wave:[0.908,1.43],bow:[0.987,-1.90]},
+  kyle:{wave:[0.953,-0.48],bow:[0.998,0.95]},
+  leo:{wave:[0.950,2.38],bow:[1.000,0.48]},
+  zephyr:{wave:[1.000,3.81],bow:[1.000,0.95]},
+  mary:{wave:[0.893,-5.71],bow:[0.980,-9.52]},
+  mint:{wave:[0.967,0.95],bow:[0.997,-6.19]},
+  bitter:{wave:[1.002,0],bow:[0.999,-6.19]},
+  mille:{wave:[0.993,0],bow:[0.970,3.33]},
+  rapid:{wave:[0.942,1.43],bow:[1.000,-0.48]},
+  oscar:{wave:[0.995,0.48],bow:[0.998,-5.24]}
+};
 var currentPartnerId=null;
 /* 相手の表示待ちを識別する番号。hidePartner や次の showPartner で
    進め、古い読み込み完了が後から相手を表示しないようにする */
@@ -5267,6 +5322,10 @@ function setPartnerPose(pose){
      （showPartner の直後に挨拶の段階でもう一度 wave が来る） */
   if(partnerImg.getAttribute("src")!==nextSrc)partnerImg.src=nextSrc;
   partnerImg.alt=r.alt;
+  /* 立ち絵を基準にしたポーズ補正（POSE_FIT）。立ち絵は等倍に戻す */
+  var fit=(pose!=="stand"&&POSE_FIT[currentPartnerId])?POSE_FIT[currentPartnerId][pose]:null;
+  partnerImg.style.setProperty("--pose-scale",fit?fit[0]:1);
+  partnerImg.style.setProperty("--pose-x",(fit?fit[1]:0)+"%");
   /* カイは立ち絵だけ左右反転しているが、片手・お辞儀まで反転すると
      上げた手がオリバーの後ろに隠れてしまうため、反転は立ち絵だけにする。
      ウードはオリバーのほうを向くよう全ポーズ反転する（flipAll）。
@@ -5367,6 +5426,8 @@ function hidePartner(){
   partnerShowToken++;
   currentPartnerId=null;
   partnerImg.onload=null;partnerImg.onerror=null;
+  partnerImg.style.setProperty("--pose-scale",1);
+  partnerImg.style.setProperty("--pose-x","0%");
   partner.classList.remove("show","flip");partnerShadow.classList.remove("show");
 }
 
